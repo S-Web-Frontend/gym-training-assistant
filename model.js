@@ -1,6 +1,7 @@
 'use strict';
 /* All state and rules, without the page, so they can be tested alone (tests/web_test.js).
    Same rules as app/…/Model.kt. Everything lives in one object that is stored after each change. */
+var BREAKS = false; // the break screen after a set. Off since 2026-12-30 (the user does not need it yet); true brings it back
 var UNDO = 5000, GUARD = 1000, HOLD_SEND = 500, MAX_TRIES = 5, LIGHT = 'Light day';
 
 var Times = { // the Sheet uses India time everywhere
@@ -38,7 +39,7 @@ Model.prototype = {
   startedUntil: function () { return !this.s || this.s.adopted ? 0 : this.s.start + UNDO; },
   screen: function (now) {
     var s = this.s;
-    if (s) return now < this.startedUntil() ? 'STARTED' : s.type === 'mma' ? 'MMA' : now < (s.restUntil || 0) && this.current() ? 'BREAK' : 'GYM';
+    if (s) return now < this.startedUntil() ? 'STARTED' : s.type === 'mma' ? 'MMA' : BREAKS && now < (s.restUntil || 0) && this.current() ? 'BREAK' : 'GYM';
     return this.j.done && now < this.j.done.until ? 'DONE' : 'IDLE';
   },
 
@@ -117,7 +118,7 @@ Model.prototype = {
     this.sendSet(key, row, now, now + UNDO + HOLD_SEND);
     if (cur && cur.exercise === n.exercise) { delete s.weight; delete s.reps; }
     s.undoKey = key; s.undoUntil = now + UNDO; s.undoName = skipped ? 'Undo skip' : 'Undo set';
-    if (!skipped) { s.restTotal = n.rest * 1000; s.restUntil = this.current() ? now + s.restTotal : 0; } // a skip leaves a running break alone
+    if (!skipped) { s.restTotal = n.rest * 1000; s.restUntil = BREAKS && this.current() ? now + s.restTotal : 0; } // a skip leaves a running break alone
     this.j.changed = now;
     return true;
   },

@@ -250,7 +250,7 @@
   addEventListener('storage', function (e) { if (e.key === 'model') { m = load(); render(); } });
 
   // ---- start ----
-  var VERSION = 'wf3a45b2b', reg = null;
+  var VERSION = 'we9cc8ad4', reg = null;
   history.scrollRestoration = 'manual';
   var code = /^#connect=(.+)$/.exec(location.hash);
   if (code) { if (!accept(code[1])) message = 'This link is not right.'; history.replaceState({ d: 0 }, '', location.pathname); } // the key does not stay in the address
