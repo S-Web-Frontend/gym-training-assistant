@@ -59,6 +59,7 @@
   function key() { var n = Date.now(); return [m.screen(n), m.undoName(n), location.hash, m.j.rev, m.s && m.s.place, m.outbox.length + m.failed.length, message, online, m.j.todayAt].join('|'); }
   function top(left, right) { return h('div', { className: 'top' }, h('span', { 'data-run': m.s ? m.s.start : '' }, left || ''), right || h('span')); }
   function quiet() { return h('div', { className: 'quiet' }, [].slice.call(arguments)); }
+  function finish() { return btn('Finish', function () { tap('FINISH'); }, 'fin'); }
   function all() { return btn('All exercises', function () { open('list'); }); }
 
   function idle() {
@@ -92,7 +93,7 @@
         quiet(undo && btn(undo, function () { tap('UNDO_SET'); }), all()), btn('FINISH', function () { tap('FINISH'); }, 'big')];
     }
     var min = /^minutes/.test(n.label), note = n.note.indexOf(LIGHT) === 0 ? '' : n.note;
-    return [top('0:00', h('span', {}, n.sets > 1 ? 'Set ' + n.set + ' of ' + n.sets : '')), h('h1', {}, n.exercise), p(n.info, 'soft'), note && p(note, 'soft')]
+    return [top('0:00', finish()), h('h1', {}, n.exercise), n.sets > 1 && p('Set ' + n.set + ' of ' + n.sets, 'sn'), p(n.info, 'soft'), note && p(note, 'soft')]
       .concat(n.weight === null ? [] : stepper('weight', 'Weight', n.weight, n.label === 'each' ? 'kg each' : 'kg'), stepper('reps', min ? 'Time' : n.hold ? 'Hold' : 'Reps', n.reps, min ? 'min' : n.hold ? 'sec' : ''),
         [grow(), quiet(btn('Photos', function () { open('ex/' + encodeURIComponent(n.exercise)); }),
           undo ? btn(undo, function () { tap('UNDO_SET'); }) : m.canDoLater() ? btn('Do later', function () { tap('LATER'); }) : null, all()),
@@ -100,8 +101,8 @@
   }
   function rest() {
     var n = m.current(), undo = m.undoName(Date.now());
-    return [top('0:00', h('span', {}, 'Break')), h('div', { className: 'ring' }, h('svg', { viewBox: '0 0 270 270', 'aria-hidden': 'true' }, h('circle', { cx: 135, cy: 135, r: 118 }), h('circle', { cx: 135, cy: 135, r: 118, class: 'run' })), h('div', { className: 'time' })),
-      h('div', { className: 'mid', style: 'margin-top:28px' }, p('Next', 'soft'), h('h2', {}, n.exercise + (n.sets > 1 ? ', set ' + n.set : '')), p((n.weight === null ? '' : n.weight + ' kg, ') + n.reps + (/^minutes/.test(n.label) ? ' min' : n.hold ? ' sec' : ' reps'), 'soft')),
+    return [top('0:00', finish()), h('div', { className: 'ring' }, h('svg', { viewBox: '0 0 270 270', 'aria-hidden': 'true' }, h('circle', { cx: 135, cy: 135, r: 118 }), h('circle', { cx: 135, cy: 135, r: 118, class: 'run' })), h('div', { className: 'time' })),
+      h('div', { className: 'mid', style: 'margin-top:28px' }, p('Break. Next:', 'soft'), h('h2', {}, n.exercise + (n.sets > 1 ? ', set ' + n.set : '')), p((n.weight === null ? '' : n.weight + ' kg, ') + n.reps + (/^minutes/.test(n.label) ? ' min' : n.hold ? ' sec' : ' reps'), 'soft')),
       grow(), quiet(undo && btn(undo, function () { tap('UNDO_SET'); }), all()), btn('START NEXT SET', function () { tap('BREAK_OVER'); }, 'big')];
   }
   function mma() { return [top(''), h('h1', {}, 'MMA class'), p(m.placeText(), 'soft'), h('div', { className: 'ring' }, h('div', { className: 'time', 'data-run': m.s.start })), grow(), btn('FINISH', function () { tap('FINISH'); }, 'big')]; }
@@ -130,16 +131,23 @@
         grow(), m.s && m.screen(Date.now()) !== 'STARTED' ? btn('Finish session', function () { tap('FINISH'); home(); }, 'line') : null]);
   }
   function other() {
-    var out = [h('div', { className: 'top' }, btn('← Back', back)), h('h1', {}, 'All exercises')], group = '';
+    var out = [h('div', { className: 'top' }, btn('← Back', back)), h('h1', {}, 'All exercises')], group = '', box;
     moves.filter(function (x) { return x.group; }).forEach(function (x) {
-      if (x.group !== group) out.push(h('h3', {}, group = x.group));
-      out.push(btn([h('span', {}, x.title), h('span', {}, '›')], function () { open('ex/' + encodeURIComponent(x.title)); }, 'row'));
+      if (x.group !== group) {
+        group = x.group;
+        out.push(h('h3', { className: 'gr' }, group, h('small', {}, String(moves.filter(function (y) { return y.group === group; }).length))), box = h('div', { className: 'card' }));
+      }
+      box.append(btn([h('span', {}, x.title), h('span', {}, '›')], function () { open('ex/' + encodeURIComponent(x.title)); }, 'row'));
     });
     return out;
   }
   function exercise(name) {
     var x = find(name), names = [name].concat(x ? x.names.concat(x.title) : []), group = x ? x.group : '', o = m.offer(names, Date.now());
     var out = [h('div', { className: 'top' }, btn('← Back', back)), h('h1', {}, x ? x.title : name)];
+    var go = function () { var fresh = !m.s; if (change(function (now) { return m.doNow(names, group, now); })) { if (fresh) locate(); home(); } };
+    var main = o === 'start' ? btn('START WITH THIS', go, 'big') : o === 'done' ? btn('ONE MORE SET', go, 'big') : o === 'todo' || o === 'skipped' || o === 'new' ? btn('DO THIS NOW', go, 'big') : o === 'now' ? btn('BACK TO THE SET', home, 'big') : null;
+    var skip = o === 'now' || o === 'todo' ? btn('Skip today', function () { if (change(function (now) { return m.skipToday(names, now); })) back(); }, 'line') : null;
+    if (main) out.push(h('div', { className: 'act' }, main, skip));
     var pic = function (f, alt) { return h('img', { src: 'guide/' + f, alt: alt, loading: 'lazy' }); };
     var item = m.s && m.itemOf(m.s, names); if (item && item.note) out.push(p(item.note, 'warn'));
     if (!x) out.push(p('No photo yet. Ask in chat to add one.', 'soft'));
@@ -151,9 +159,6 @@
       x.checks.forEach(function (q, i) { var c = pic(x.id + '_check' + (i + 1) + '.webp', 'Right and wrong. ' + q); c.className = 'wide'; out.push(c); });
       out.push(p('Stop if you feel sharp pain, or ' + x.stop + '.', 'warn'));
     }
-    var go = function () { var fresh = !m.s; if (change(function (now) { return m.doNow(names, group, now); })) { if (fresh) locate(); home(); } };
-    out.push(grow(), (o === 'now' || o === 'todo') ? btn('Skip today', function () { if (change(function (now) { return m.skipToday(names, now); })) back(); }, 'line') : null, h('div', { style: 'height:12px;flex:none' }),
-      o === 'start' ? btn('START WITH THIS', go, 'big') : o === 'done' ? btn('ONE MORE SET', go, 'big') : o === 'todo' || o === 'skipped' || o === 'new' ? btn('DO THIS NOW', go, 'big') : o === 'now' ? btn('BACK TO THE SET', home, 'big') : null);
     return out;
   }
 
@@ -250,7 +255,7 @@
   addEventListener('storage', function (e) { if (e.key === 'model') { m = load(); render(); } });
 
   // ---- start ----
-  var VERSION = 'we9cc8ad4', reg = null;
+  var VERSION = 'wc095e224', reg = null;
   history.scrollRestoration = 'manual';
   var code = /^#connect=(.+)$/.exec(location.hash);
   if (code) { if (!accept(code[1])) message = 'This link is not right.'; history.replaceState({ d: 0 }, '', location.pathname); } // the key does not stay in the address

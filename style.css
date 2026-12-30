@@ -31,5 +31,9 @@ input { font: inherit; color: var(--text); background: var(--on); border: 1.5px 
 .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; } figure img, .wide { width: 100%; display: block; border-radius: 12px; background: #fff; } figcaption { font-size: 15px; color: var(--soft); margin-top: 4px; }
 .wide { margin-top: 10px; } ol { padding-left: 24px; } li { margin: 6px 0; }
 .warn { background: var(--raise); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+.gr { font: 700 28px/1 "Barlow Condensed", "Roboto Condensed", sans-serif; color: #FB923C; margin: 28px 0 8px; display: flex; align-items: baseline; gap: 10px; } .gr small { font: 500 16px Barlow, Roboto, sans-serif; color: var(--soft); }
+.card { background: #28323F; border-radius: 16px; padding: 2px 16px; } .card .row { border-bottom: 1px solid #3D4858; } .card .row:last-child { border: 0; }
+.act { display: flex; gap: 10px; margin: 10px 0 6px; } .act .big { flex: 2; height: 58px; font-size: 24px; } .act .line { flex: 1; margin: 0; }
+.fin { border: 1.5px solid var(--edge); border-radius: 14px; padding: 0 16px; color: var(--text); font-weight: 500; } .sn { font-weight: 600; color: #FB923C; }
 @media (max-height: 640px) { h1 { font-size: 36px; } .lab { margin-top: 10px; } .n { font-size: 52px; } .big { height: 62px; } .ring { width: 200px; margin-top: 2vh; } .time { font-size: 68px; } }
 @media (prefers-reduced-motion: no-preference) { .ring .run { transition: stroke-dasharray .25s linear; } }
