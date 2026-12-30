@@ -1,6 +1,7 @@
 'use strict';
 (function () {
   var app = document.getElementById('app'), store = localStorage, m = load(), moves = [], editing = null, warmOpen = false, shown = '', message = '';
+  var bar = h('header'), stage = h('div', { className: 'stage' }), foot = h('footer'), body = null, seen = {}, move = '', lastDepth = 0;
   var scrolls = {}, syncing = false, again = false, online = true, updateReady = false, lock = null, lastRead = 0;
 
   // ---- storage: written at every tap, so nothing is lost when the phone closes the page ----
@@ -27,15 +28,15 @@
 
   // ---- pages: the phone's Back button works, and a list keeps its position ----
   function here() { var x = location.hash.slice(1); return x.indexOf('ex/') === 0 ? ['ex', decodeURIComponent(x.slice(3))] : [/^(list|other|info)$/.test(x) ? x : 'home']; }
-  function open(hash) { scrolls[depth()] = scrollY; history.pushState({ d: depth() + 1 }, '', '#' + hash); delete scrolls[depth()]; render(0); }
+  function open(hash) { scrolls[depth()] = body.scrollTop; history.pushState({ d: depth() + 1 }, '', '#' + hash); lastDepth = depth(); delete scrolls[lastDepth]; move = 'up'; render(0); }
   function depth() { return (history.state && history.state.d) || 0; }
   function home() { if (depth()) history.go(-depth()); else { history.replaceState({ d: 0 }, '', location.pathname); render(0); } }
   function back() { if (depth()) history.back(); else home(); }
-  addEventListener('popstate', function () { editing = null; render(scrolls[depth()] || 0); });
+  addEventListener('popstate', function () { editing = null; move = depth() < lastDepth ? 'right' : 'up'; lastDepth = depth(); render(scrolls[depth()] || 0); });
 
   function tap(action) {
     var now = Date.now(); if (!m.tap(action, now)) return;
-    editing = null; save();
+    editing = null; save(); move = action === 'FINISH' ? 'fade' : /^UNDO/.test(action) ? 'right' : 'left';
     if (action === 'START') locate();
     after();
   }
@@ -44,20 +45,57 @@
 
   // ---- screens ----
   function render(scroll) {
-    var y = scroll === undefined ? scrollY : scroll, page = here(), kids;
+    var page = here(), kids;
     if (!conf()) kids = connect();
     else if (page[0] === 'list') kids = list();
     else if (page[0] === 'other') kids = other();
     else if (page[0] === 'info') kids = info();
     else if (page[0] === 'ex') kids = exercise(page[1]);
     else kids = { IDLE: idle, STARTED: started, GYM: gym, BREAK: rest, MMA: mma, DONE: done }[m.screen(Date.now())]();
-    app.replaceChildren.apply(app, kids.filter(Boolean));
-    shown = key(); second(); scrollTo(0, y);
-    var i = app.querySelector('.step input'); if (i) { i.focus(); i.select(); }
+    lay(kids.filter(Boolean), page, scroll);
+    shown = key(); second();
+    var i = body.querySelector('.step input'); if (i) { i.focus(); i.select(); }
     awake();
   }
+  /** Top and bottom stay where they are; only the middle scrolls and moves. The first item is the top, what follows grow() is the bottom. */
+  function lay(kids, page, scroll) {
+    if (!stage.parentNode) app.replaceChildren(bar, stage, foot);
+    var cut = kids.findIndex(function (k) { return k.className === 'grow'; }), act = kids.findIndex(function (k) { return k.className === 'act'; });
+    var end = cut < 0 ? kids.length : cut, n = page[0] === 'home' && conf() ? m.current() : null, now = Date.now();
+    var next = { id: !conf() ? 'connect' : page[0] === 'home' ? m.screen(now) + '|' + (n ? n.exercise : '') : location.hash, set: n ? n.set : 0 };
+    bar.replaceChildren.apply(bar, kids.slice(0, act + 1 || 1));
+    foot.replaceChildren.apply(foot, kids.slice(end + 1));
+    var middle = kids.slice(act + 1 || 1, end), same = body && seen.id === next.id, how = move || (/^(DONE|IDLE)/.test(next.id) ? 'fade' : 'left');
+    var y = scroll !== undefined ? scroll : same ? body.scrollTop : 0, old = body, ms = 200;
+    move = '';
+    var play = function (el, frames, time) { return el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? el.animate(frames, { duration: time, easing: 'ease-out' }) : null; };
+    if (same) { // the same page with new numbers: no movement, and one that is running goes on
+      body.replaceChildren.apply(body, middle);
+      if (seen.set !== next.set) body.querySelectorAll('.sn, .n').forEach(function (e) { play(e, [{ opacity: 0 }, { opacity: 1 }], 150); });
+    } else {
+      body = h('section', { id: 'body' }); body.append.apply(body, middle);
+      [].slice.call(stage.children).forEach(function (e) { if (e !== old) e.remove(); });
+      stage.append(body);
+      var from = how === 'left' ? 100 : -100, out = null;
+      if (old && (how === 'left' || how === 'right')) {
+        old.id = ''; old.inert = true;
+        out = play(old, [{ transform: 'none' }, { transform: 'translateX(' + -from + '%)' }], ms);
+        play(body, [{ transform: 'translateX(' + from + '%)' }, { transform: 'none' }], ms);
+      } else if (old) play(body, how === 'up' ? [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }], ms);
+      if (out) { out.onfinish = out.oncancel = function () { old.remove(); }; } else if (old) old.remove();
+    }
+    seen = next;
+    app.classList.toggle('typing', !!editing);
+    fit(); body.scrollTop = y;
+  }
+  /** The height that is really visible. Some phones report a page height that goes under their own bars. */
+  function fit() {
+    var v = Math.floor(Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight)) + 'px';
+    if (app.style.height !== v) app.style.height = v;
+    if (body) foot.classList.toggle('more', foot.childElementCount > 0 && body.scrollHeight > body.clientHeight + 1);
+  }
   function key() { var n = Date.now(); return [m.screen(n), m.undoName(n), location.hash, m.j.rev, m.s && m.s.place, m.outbox.length + m.failed.length, message, online, m.j.todayAt].join('|'); }
-  function top(left, right) { return h('div', { className: 'top' }, h('span', { 'data-run': m.s ? m.s.start : '' }, left || ''), right || h('span')); }
+  function top(left, right, start) { return h('div', { className: 'top' }, h('span', { 'data-run': start || (m.s ? m.s.start : '') }, left || ''), right || h('span')); }
   function quiet() { return h('div', { className: 'quiet' }, [].slice.call(arguments)); }
   function finish() { return btn('Finish', function () { tap('FINISH'); }, 'fin'); }
   function all() { return btn('All exercises', function () { open('list'); }); }
@@ -106,7 +144,8 @@
       grow(), quiet(undo && btn(undo, function () { tap('UNDO_SET'); }), all()), btn('START NEXT SET', function () { tap('BREAK_OVER'); }, 'big')];
   }
   function mma() { return [top(''), h('h1', {}, 'MMA class'), p(m.placeText(), 'soft'), h('div', { className: 'ring' }, h('div', { className: 'time', 'data-run': m.s.start })), grow(), btn('FINISH', function () { tap('FINISH'); }, 'big')]; }
-  function done() { var d = m.j.done; return [top(clock(d.finish - d.session.start)), /* the timer, stopped */ h('h1', {}, d.minutes + ' min'), p(m.doneText(), 'pre'), grow(), btn('Undo finish', function () { tap('UNDO_FINISH'); }, 'line')]; }
+  function done() { var d = m.j.done; var undo = btn(['Undo finish ', h('span', { 'data-left': d.until })], function () { tap('UNDO_FINISH'); }, 'line'); undo.setAttribute('aria-label', 'Undo finish');
+    return [top('', null, d.session.start), /* runs on while undo is possible; the saved time is when Finish was pressed */ h('h1', {}, d.minutes + ' min'), p(m.doneText(), 'pre'), grow(), undo]; }
 
   /** Warm-up is one line that opens. */
   function rows(l) {
@@ -154,7 +193,7 @@
     else {
       out.push(h('div', { className: 'pics' }, [x.start, x.end].map(function (t, i) { return h('figure', {}, pic(x.id + '_' + (i + 1) + '.webp', t), h('figcaption', {}, t)); })),
         h('ol', {}, x.steps.map(function (t) { return h('li', {}, t); })), h('h3', {}, 'Muscles'), p('Main (dark red): ' + x.main), x.helps && p('Helps (light red): ' + x.helps));
-      var body = h('img', { src: 'guide/' + x.id + '_body.webp', alt: 'Muscles used', className: 'wide', loading: 'lazy' }); body.addEventListener('error', function () { body.remove(); }); out.push(body);
+      var muscles = h('img', { src: 'guide/' + x.id + '_body.webp', alt: 'Muscles used', className: 'wide', loading: 'lazy' }); muscles.addEventListener('error', function () { muscles.remove(); }); out.push(muscles);
       if (x.checks.length) out.push(h('h3', {}, x.checks.length === 1 ? 'Common mistake' : 'Common mistakes'));
       x.checks.forEach(function (q, i) { var c = pic(x.id + '_check' + (i + 1) + '.webp', 'Right and wrong. ' + q); c.className = 'wide'; out.push(c); });
       out.push(p('Stop if you feel sharp pain, or ' + x.stop + '.', 'warn'));
@@ -229,8 +268,10 @@
   function second() {
     var now = Date.now(), s = m.s;
     document.querySelectorAll('[data-run]').forEach(function (e) { var v = +e.getAttribute('data-run'); if (v) e.textContent = clock(now - v); });
-    var run = app.querySelector('.run');
-    if (run && s) { var left = Math.max(0, s.restUntil - now), c = 2 * Math.PI * 118; run.setAttribute('stroke-dasharray', c * left / (s.restTotal || 90000) + ' ' + c); app.querySelector('.time').textContent = clock(left + 999); }
+    document.querySelectorAll('[data-left]').forEach(function (e) { e.textContent = String(Math.max(1, Math.ceil((+e.getAttribute('data-left') - now) / 1000))); });
+    fit();
+    var run = body && body.querySelector('.run');
+    if (run && s) { var left = Math.max(0, s.restUntil - now), c = 2 * Math.PI * 118; run.setAttribute('stroke-dasharray', c * left / (s.restTotal || 90000) + ' ' + c); body.querySelector('.time').textContent = clock(left + 999); }
   }
   var wasBreak = false;
   setInterval(function () {
@@ -251,11 +292,12 @@
   addEventListener('visibilitychange', function () {
     if (document.hidden) { m.endUndo(Date.now()); save(); sync(); } else { lastRead = Math.min(lastRead, Date.now() - 240000); m = load(); render(); sync(); }
   });
+  addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
   addEventListener('online', function () { sync(); });
   addEventListener('storage', function (e) { if (e.key === 'model') { m = load(); render(); } });
 
   // ---- start ----
-  var VERSION = 'w5fd53dd7', reg = null;
+  var VERSION = 'w8033bde5', reg = null;
   history.scrollRestoration = 'manual';
   var code = /^#connect=(.+)$/.exec(location.hash);
   if (code) { if (!accept(code[1])) message = 'This link is not right.'; history.replaceState({ d: 0 }, '', location.pathname); } // the key does not stay in the address
