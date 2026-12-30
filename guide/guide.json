@@ -1,0 +1,599 @@
+[
+ {
+  "id": "barbell_bench_press_medium_grip",
+  "group": "Chest",
+  "title": "Bench press with bar",
+  "names": [
+   "Barbell bench press",
+   "Bench press"
+  ],
+  "start": "START: arms straight, bar over shoulders",
+  "end": "DOWN: bar to the middle of the chest",
+  "steps": [
+   "Feet flat. Shoulder blades back. Thumbs around the bar.",
+   "Lower slowly. Elbows point partly to your feet, not straight out.",
+   "Breathe in going down, out when you push up.",
+   "Someone must stand behind your head to help."
+  ],
+  "main": "Middle of the chest",
+  "helps": "Upper chest, front of shoulders, back of arms",
+  "stop": "pain in the shoulder joint",
+  "checks": [
+   "Where does the bar come down? (from above)",
+   "Where do your elbows go? (seen from above)"
+  ]
+ },
+ {
+  "id": "incline_dumbbell_press",
+  "group": "Chest",
+  "title": "Dumbbell press, sloped bench",
+  "names": [
+   "Sloped dumbbell press",
+   "Incline dumbbell press"
+  ],
+  "start": "START: dumbbells beside your chest",
+  "end": "PUSH: arms nearly straight",
+  "steps": [
+   "Set the bench a little sloped, about 30 degrees. Lower than in this photo.",
+   "Feet flat. Back and head on the bench.",
+   "Push up over your chest. Lower slowly.",
+   "To finish: bring them to your thighs, then sit up."
+  ],
+  "main": "Upper chest",
+  "helps": "Middle of the chest, front of shoulders, back of arms",
+  "stop": "pain in the shoulder joint",
+  "checks": [
+   "How high is the back pad?",
+   "Where do your elbows go? (seen from above)"
+  ]
+ },
+ {
+  "id": "butterfly",
+  "group": "Chest",
+  "title": "Chest fly machine",
+  "names": [
+   "Chest fly machine"
+  ],
+  "start": "START: arms open, small bend",
+  "end": "CLOSE: hands together in front",
+  "steps": [
+   "Set the seat so the handles are level with your chest.",
+   "Keep the same small bend in your elbows all the time.",
+   "Close, hold 1 second, then open slowly.",
+   "Do not let your arms go far behind your body."
+  ],
+  "main": "Middle of the chest",
+  "helps": "Upper chest, front of shoulders",
+  "stop": "pain in the front of the shoulder",
+  "checks": [
+   "How far do your arms open? (seen from above)"
+  ]
+ },
+ {
+  "id": "dumbbell_bench_press",
+  "group": "Chest",
+  "title": "Dumbbell press, flat bench",
+  "names": [
+   "Dumbbell bench press",
+   "Dumbbell press"
+  ],
+  "start": "START: dumbbells beside your chest",
+  "end": "PUSH: arms nearly straight",
+  "steps": [
+   "Feet flat. Back and head on the bench.",
+   "Push up over your chest. Lower slowly.",
+   "To finish: bring them to your thighs, then sit up."
+  ],
+  "main": "Middle of the chest",
+  "helps": "Upper chest, front of shoulders, back of arms",
+  "stop": "pain in the shoulder joint",
+  "checks": [
+   "Where do your elbows go? (seen from above)"
+  ]
+ },
+ {
+  "id": "cable_crossover",
+  "group": "Chest",
+  "title": "Cable crossover",
+  "names": [
+   "Cable crossover"
+  ],
+  "start": "START: arms open, small bend",
+  "end": "CLOSE: hands together in front",
+  "steps": [
+   "Stand in the middle. One foot a step in front, knees soft.",
+   "Lean forward a little from the hips. Back straight.",
+   "Close like a hug. Keep the same small bend in your elbows.",
+   "Open slowly. Stop when your hands are level with your body."
+  ],
+  "main": "Middle of the chest",
+  "helps": "Upper chest, front of shoulders",
+  "stop": "pain in the front of the shoulder",
+  "checks": [
+   "How do you stand? (from the side)",
+   "How far do your arms open? (seen from above)"
+  ]
+ },
+ {
+  "id": "dumbbell_flyes",
+  "group": "Chest",
+  "title": "Dumbbell fly, flat bench",
+  "names": [
+   "Dumbbell fly"
+  ],
+  "start": "START: dumbbells over your chest",
+  "end": "OPEN: arms wide, small bend",
+  "steps": [
+   "Very light weights only.",
+   "Keep the same small bend in your elbows all the time.",
+   "Open slowly. Stop when your hands are level with your chest."
+  ],
+  "main": "Middle of the chest",
+  "helps": "Upper chest, front of shoulders",
+  "stop": "pain in the front of the shoulder",
+  "checks": [
+   "How far do your arms open? (seen from your feet)"
+  ]
+ },
+ {
+  "id": "incline_push_up",
+  "group": "Chest",
+  "title": "Push-up, hands on a box",
+  "names": [
+   "Incline push-up",
+   "Box push-up"
+  ],
+  "start": "START: arms straight",
+  "end": "DOWN: chest to the box",
+  "steps": [
+   "Hands on the box, a little wider than your shoulders.",
+   "Lower your chest to the box. Elbows make an arrow shape, not a T.",
+   "Body in one straight line. Do not let the hips drop.",
+   "A higher box makes it easier."
+  ],
+  "main": "Middle of the chest",
+  "helps": "Front of shoulders, back of arms, belly",
+  "stop": "pain in the shoulder, wrist or lower back",
+  "checks": [
+   "Down position, seen from above",
+   "Is your body in one line?"
+  ]
+ },
+ {
+  "id": "pushups",
+  "group": "Chest",
+  "title": "Push-up on the floor",
+  "names": [
+   "Push-ups",
+   "Push-up"
+  ],
+  "start": "START: arms straight",
+  "end": "DOWN: chest near the floor",
+  "steps": [
+   "Hands on the floor, a little wider than your shoulders. Fingers forward.",
+   "Lower slowly. At the bottom, your hands are beside your chest and your elbows are above your hands.",
+   "Body in one straight line. Do not let the hips drop.",
+   "Too hard? Put your hands on a box."
+  ],
+  "main": "Middle of the chest",
+  "helps": "Front of shoulders, back of arms, belly",
+  "stop": "pain in the shoulder, wrist or lower back",
+  "checks": [
+   "Down position: where are your hands?",
+   "Down position, seen from above",
+   "Is your body in one line?"
+  ]
+ },
+ {
+  "id": "machine_bench_press",
+  "group": "",
+  "title": "Chest press machine",
+  "names": [
+   "Chest press machine"
+  ],
+  "start": "START: hands near your chest",
+  "end": "PUSH: arms nearly straight",
+  "steps": [
+   "Set the seat so the handles are level with the middle of your chest.",
+   "Keep your back on the pad.",
+   "Push for 2 seconds. Do not lock the elbows. Come back slowly.",
+   "Breathe out when you push."
+  ],
+  "main": "Middle of the chest",
+  "helps": "Upper chest, front of shoulders, back of arms",
+  "stop": "pain in the shoulder joint",
+  "checks": []
+ },
+ {
+  "id": "wide_grip_lat_pulldown",
+  "group": "Back",
+  "title": "Lat pulldown",
+  "names": [
+   "Lat pulldown"
+  ],
+  "start": "START: arms long",
+  "end": "PULL: bar to the upper chest",
+  "steps": [
+   "Pad tight on your thighs.",
+   "Pull your elbows down. Bar in front, never behind the neck.",
+   "Let it go up slowly."
+  ],
+  "main": "Sides of the back",
+  "helps": "Upper back, back of shoulders, front of arms",
+  "stop": "pain in the shoulder joint",
+  "checks": [
+   "How far do you lean back?",
+   "Where does the bar come down?"
+  ]
+ },
+ {
+  "id": "seated_cable_rows",
+  "group": "Back",
+  "title": "Seated row",
+  "names": [
+   "Seated row"
+  ],
+  "start": "START: arms long",
+  "end": "PULL: handle to your belly",
+  "steps": [
+   "Sit tall, knees a little bent.",
+   "Elbows go back, close to your body.",
+   "Do not swing or lean back."
+  ],
+  "main": "Middle and sides of the back",
+  "helps": "Back of shoulders, front of arms",
+  "stop": "pain in the lower back",
+  "checks": [
+   "Does your back stay upright?"
+  ]
+ },
+ {
+  "id": "leg_press",
+  "group": "Legs",
+  "title": "Leg press",
+  "names": [
+   "Leg press"
+  ],
+  "start": "START: knees bent",
+  "end": "PUSH: legs nearly straight",
+  "steps": [
+   "Feet in the middle of the plate, shoulder width, whole foot flat.",
+   "Back and hips stay on the pad.",
+   "Do not lock your knees.",
+   "Come back slowly."
+  ],
+  "main": "Front of the thighs",
+  "helps": "Buttocks, inner thighs",
+  "stop": "pain in the knee or lower back",
+  "checks": [
+   "Where do your feet go on the plate?",
+   "Knees bent: how deep?",
+   "Legs pushed out: do your knees lock?"
+  ]
+ },
+ {
+  "id": "leg_extensions",
+  "group": "Legs",
+  "title": "Leg extension",
+  "names": [
+   "Leg extension"
+  ],
+  "start": "START: knees bent",
+  "end": "LIFT: legs nearly straight",
+  "steps": [
+   "Back on the pad, hold the handles.",
+   "Lift slowly. No kicking.",
+   "Lower slowly."
+  ],
+  "main": "Front of the thighs",
+  "helps": "",
+  "stop": "pain in the knee",
+  "checks": [
+   "Does your back stay on the pad?"
+  ]
+ },
+ {
+  "id": "lying_leg_curls",
+  "group": "Legs",
+  "title": "Leg curl",
+  "names": [
+   "Leg curl"
+  ],
+  "start": "START: legs long",
+  "end": "CURL: heels towards you",
+  "steps": [
+   "The pad sits just above your heels.",
+   "Hips stay down on the bench.",
+   "Lower slowly."
+  ],
+  "main": "Back of the thighs",
+  "helps": "Calves",
+  "stop": "pain behind the knee or in the lower back",
+  "checks": [
+   "Do your hips stay down?"
+  ]
+ },
+ {
+  "id": "machine_shoulder_military_press",
+  "group": "Shoulders and arms",
+  "title": "Shoulder press machine",
+  "names": [
+   "Shoulder press machine"
+  ],
+  "start": "START: hands beside your ears",
+  "end": "PUSH: arms nearly straight",
+  "steps": [
+   "Back on the pad.",
+   "Push up without lifting your shoulders to your ears.",
+   "Lower slowly."
+  ],
+  "main": "Front of the shoulders",
+  "helps": "Upper chest, back of arms",
+  "stop": "pain in the shoulder joint or lower back",
+  "checks": [
+   "Does your back stay on the pad?"
+  ]
+ },
+ {
+  "id": "dumbbell_bicep_curl",
+  "group": "Shoulders and arms",
+  "title": "Dumbbell curl",
+  "names": [
+   "Dumbbell curl"
+  ],
+  "start": "START: arms long",
+  "end": "LIFT: bend the elbows",
+  "steps": [
+   "Elbows stay beside your body.",
+   "Do not swing your back.",
+   "Lower slowly."
+  ],
+  "main": "Front of the upper arms",
+  "helps": "Forearms",
+  "stop": "pain in the elbow or wrist",
+  "checks": [
+   "Do you swing your body?"
+  ]
+ },
+ {
+  "id": "triceps_pushdown",
+  "group": "Shoulders and arms",
+  "title": "Cable push-down",
+  "names": [
+   "Cable push-down",
+   "Cable pushdown"
+  ],
+  "start": "START: elbows bent",
+  "end": "PUSH: arms straight",
+  "steps": [
+   "Elbows stay beside your body.",
+   "Only your forearms move.",
+   "Let it come up slowly."
+  ],
+  "main": "Back of the upper arms",
+  "helps": "",
+  "stop": "pain in the elbow",
+  "checks": [
+   "Do your elbows stay beside you?"
+  ]
+ },
+ {
+  "id": "plank",
+  "group": "Belly",
+  "title": "Plank",
+  "names": [
+   "Plank"
+  ],
+  "start": "START: kneel on the floor",
+  "end": "HOLD: one straight line",
+  "steps": [
+   "Elbows under your shoulders.",
+   "Tighten belly and buttocks. Do not let the hips drop.",
+   "Keep breathing for 20 seconds."
+  ],
+  "main": "Belly",
+  "helps": "Sides of the belly, front of shoulders",
+  "stop": "pain in the lower back",
+  "checks": [
+   "Is your body in one line?"
+  ]
+ },
+ {
+  "id": "elliptical_trainer",
+  "group": "Warm-up and cardio",
+  "title": "Cross trainer",
+  "names": [
+   "Cross trainer"
+  ],
+  "start": "STAND: tall, whole foot on the pedals",
+  "end": "MOVE: smooth, steady circles",
+  "steps": [
+   "Hold the handles before you step on.",
+   "Stand tall. Do not lean on the handles.",
+   "Easy speed. You should still be able to talk.",
+   "Slow down and stop fully before you step off."
+  ],
+  "main": "Legs and buttocks, and your heart rate goes up",
+  "helps": "Back of thighs, calves",
+  "stop": "pain in the knee, hip or ankle",
+  "checks": []
+ },
+ {
+  "id": "bicycling_stationary",
+  "group": "Warm-up and cardio",
+  "title": "Exercise bike",
+  "names": [
+   "Exercise bike"
+  ],
+  "start": "SIT: seat at hip height",
+  "end": "PEDAL: easy, steady speed",
+  "steps": [
+   "Set the seat so your knee stays a little bent at the lowest point.",
+   "Easy speed. You should still be able to talk.",
+   "5 minutes is enough for a warm-up."
+  ],
+  "main": "Front of the thighs",
+  "helps": "Back of thighs, buttocks, calves",
+  "stop": "pain in the knee",
+  "checks": []
+ },
+ {
+  "id": "jumping_jacks",
+  "group": "Warm-up and cardio",
+  "title": "Jumping jacks",
+  "names": [
+   "Jumping jacks"
+  ],
+  "start": "START: feet together, arms down",
+  "end": "JUMP: feet wide, arms up",
+  "steps": [
+   "Jump your feet apart and swing your arms up together.",
+   "Jump back to the start. That is 1.",
+   "Land softly on the front of your feet, knees a little bent.",
+   "Too hard on the knees? Step out one foot at a time."
+  ],
+  "main": "Calves, and your heart rate goes up",
+  "helps": "Thighs, shoulders",
+  "stop": "pain in the knee, ankle or shoulder",
+  "checks": []
+ },
+ {
+  "id": "walking_treadmill",
+  "group": "Warm-up and cardio",
+  "title": "Treadmill walk",
+  "names": [
+   "Treadmill"
+  ],
+  "start": "WALK: stand tall, look forward",
+  "end": "Hands free if you can",
+  "steps": [
+   "Clip the safety key to your shirt.",
+   "Start slow, then go up to about 5 km/h.",
+   "You should still be able to talk.",
+   "Last 2 minutes: slow down."
+  ],
+  "main": "Legs, and your heart rate goes up",
+  "helps": "Buttocks, back of thighs",
+  "stop": "pain in the knee or ankle",
+  "checks": []
+ },
+ {
+  "id": "calf_stretch_hands_against_wall",
+  "group": "Stretching",
+  "title": "Calf stretch",
+  "names": [
+   "Calf stretch"
+  ],
+  "start": "SIDE: one foot in front, hands on the wall",
+  "end": "BACK: feet point to the wall",
+  "steps": [
+   "Back leg straight, heel on the floor.",
+   "Lean to the wall until you feel your lower leg.",
+   "Hold still, do not bounce. Then change legs."
+  ],
+  "main": "Lower leg, at the back",
+  "helps": "",
+  "stop": "sharp pain in the calf or heel",
+  "checks": []
+ },
+ {
+  "id": "seated_floor_hamstring_stretch",
+  "group": "Stretching",
+  "title": "Hamstring stretch",
+  "names": [
+   "Hamstring stretch"
+  ],
+  "start": "One leg straight, other foot to your thigh",
+  "end": "HOLD: reach towards the ankle",
+  "steps": [
+   "Sit on a mat. One leg straight in front.",
+   "Lean forward from the hips and reach towards your ankle.",
+   "It is fine if you cannot reach it.",
+   "Hold still, do not bounce. Then change legs."
+  ],
+  "main": "Back of the straight leg",
+  "helps": "Calf",
+  "stop": "sharp pain behind the knee or in the lower back",
+  "checks": []
+ },
+ {
+  "id": "kneeling_hip_flexor",
+  "group": "Stretching",
+  "title": "Hip flexor stretch",
+  "names": [
+   "Hip flexor stretch"
+  ],
+  "start": "One knee on the mat, other foot in front",
+  "end": "HOLD: hips a little forward",
+  "steps": [
+   "Kneel on a mat with one foot in front.",
+   "Stand tall and move your hips forward a little.",
+   "Feel it in the front of the hip of the back leg.",
+   "Hold still, then change legs."
+  ],
+  "main": "Front of the hip and thigh of the back leg",
+  "helps": "",
+  "stop": "pain in the knee or lower back",
+  "checks": []
+ },
+ {
+  "id": "ankle_on_the_knee",
+  "group": "Stretching",
+  "title": "Glute stretch",
+  "names": [
+   "Glute stretch"
+  ],
+  "start": "START: lie down, knees bent",
+  "end": "HOLD: ankle on the other knee, pull in",
+  "steps": [
+   "Lie on your back. Put one ankle on the other knee.",
+   "Hold the bottom leg behind the thigh and pull it to your chest.",
+   "Head and shoulders relaxed.",
+   "Hold still, then change legs."
+  ],
+  "main": "Buttock of the crossed leg",
+  "helps": "Lower back",
+  "stop": "pain in the knee or hip",
+  "checks": []
+ },
+ {
+  "id": "childs_pose",
+  "group": "Stretching",
+  "title": "Child's pose",
+  "names": [
+   "Child's pose"
+  ],
+  "start": "REACH: hips to heels, arms in front",
+  "end": "REST: hands closer, forehead down",
+  "steps": [
+   "Start on hands and knees. Sit back towards your heels.",
+   "Reach your arms forward. Forehead near the mat.",
+   "Breathe slowly.",
+   "Knee pain? Skip this one."
+  ],
+  "main": "Lower back",
+  "helps": "Sides of the back",
+  "stop": "pain in the knee or lower back",
+  "checks": []
+ },
+ {
+  "id": "shoulder_stretch",
+  "group": "Stretching",
+  "title": "Shoulder stretch",
+  "names": [
+   "Shoulder stretch"
+  ],
+  "start": "START: stand tall",
+  "end": "HOLD: one arm across your chest",
+  "steps": [
+   "Bring one arm straight across your chest.",
+   "Pull it in gently with the other arm.",
+   "Keep the shoulder down, away from your ear.",
+   "Hold still, then change arms."
+  ],
+  "main": "Back of the shoulder",
+  "helps": "Upper back",
+  "stop": "pain in the front of the shoulder",
+  "checks": []
+ }
+]

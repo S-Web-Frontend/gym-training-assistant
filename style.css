@@ -1,0 +1,35 @@
+:root { color-scheme: dark; --bg: #1F2937; --raise: #37414F; --line: #4B5563; --edge: #7C8BA1; --text: #F8FAFC; --soft: #CBD5E1; --main: #F97316; --on: #0F172A; --good: #22C55E; }
+* { box-sizing: border-box; margin: 0; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); overscroll-behavior: none; }
+body { color: var(--text); font: 400 18px/1.4 Barlow, Roboto, sans-serif; }
+main { min-height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: calc(16px + env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
+h1, h2, .big, .n, .time { font-family: "Barlow Condensed", "Roboto Condensed", sans-serif; font-weight: 700; line-height: 1.05; }
+h1 { font-size: 44px; margin: 6px 0; overflow-wrap: anywhere; } h2 { font-size: 30px; }
+h3 { font-size: 18px; font-weight: 600; margin: 24px 0 6px; }
+.soft { color: var(--soft); } .pre { white-space: pre-line; } .grow { flex: 1; } .mid { text-align: center; }
+.top { display: flex; min-height: 48px; align-items: center; justify-content: space-between; color: var(--soft); font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; background: none; border: 0; min-height: 48px; cursor: pointer; touch-action: manipulation; user-select: none; }
+button:active { opacity: .7; } button:focus-visible, input:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.big { flex: none; width: 100%; height: 72px; border-radius: 18px; background: var(--main); color: var(--on); font-size: 28px; }
+.line { flex: none; width: 100%; height: 58px; border-radius: 18px; border: 1.5px solid var(--edge); font-weight: 500; margin-top: 10px; }
+.quiet { flex: none; display: flex; gap: 8px; margin: 12px 0 8px; } .quiet button { flex: 1; color: var(--soft); font-weight: 500; padding: 0 4px; }
+.row { display: flex; width: 100%; min-height: 56px; padding: 6px 0; gap: 14px; align-items: center; text-align: left; font-size: 20px; }
+.row span:last-child { margin-left: auto; color: var(--soft); white-space: nowrap; }
+.row.sub { padding-left: 20px; font-size: 18px; min-height: 48px; }
+.row.over span:first-child { color: var(--soft); } .row.over .tick { color: var(--good); }
+.row.now { background: var(--raise); border-radius: 14px; padding: 6px 14px; margin: 0 -14px; width: calc(100% + 28px); font-weight: 600; } .row.now span:last-child { color: #FB923C; }
+.cut { height: 1px; flex: none; background: var(--line); margin: 14px 0; }
+.lab { text-align: center; color: var(--soft); margin-top: 22px; }
+.step { display: flex; align-items: center; } .step > button:first-child, .step > button:last-child { flex: none; width: 68px; height: 68px; border-radius: 50%; background: var(--raise); font-size: 32px; line-height: 1; }
+.n { flex: 1; font-size: 64px; text-align: center; } .n small { font-size: 28px; color: var(--soft); margin-left: 6px; }
+input { font: inherit; color: var(--text); background: var(--on); border: 1.5px solid var(--edge); border-radius: 14px; width: 100%; height: 56px; padding: 0 14px; }
+.step input { flex: 1; margin: 0 12px; height: 68px; text-align: center; font-size: 36px; }
+.ring { position: relative; width: min(270px, 70vw); aspect-ratio: 1; margin: 5vh auto 0; } .ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke: var(--raise); stroke-width: 14; } .ring .run { stroke: var(--good); stroke-linecap: round; }
+.time { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 92px; font-variant-numeric: tabular-nums; }
+.pics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; } figure img, .wide { width: 100%; display: block; border-radius: 12px; background: #fff; } figcaption { font-size: 15px; color: var(--soft); margin-top: 4px; }
+.wide { margin-top: 10px; } ol { padding-left: 24px; } li { margin: 6px 0; }
+.warn { background: var(--raise); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+@media (max-height: 640px) { h1 { font-size: 36px; } .lab { margin-top: 10px; } .n { font-size: 52px; } .big { height: 62px; } .ring { width: 200px; margin-top: 2vh; } .time { font-size: 68px; } }
+@media (prefers-reduced-motion: no-preference) { .ring .run { transition: stroke-dasharray .25s linear; } }
