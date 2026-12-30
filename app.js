@@ -106,7 +106,7 @@
       grow(), quiet(undo && btn(undo, function () { tap('UNDO_SET'); }), all()), btn('START NEXT SET', function () { tap('BREAK_OVER'); }, 'big')];
   }
   function mma() { return [top(''), h('h1', {}, 'MMA class'), p(m.placeText(), 'soft'), h('div', { className: 'ring' }, h('div', { className: 'time', 'data-run': m.s.start })), grow(), btn('FINISH', function () { tap('FINISH'); }, 'big')]; }
-  function done() { var d = m.j.done; return [top(''), h('h1', {}, d.minutes + ' min'), p(m.doneText(), 'pre'), grow(), btn('Undo finish', function () { tap('UNDO_FINISH'); }, 'line')]; }
+  function done() { var d = m.j.done; return [top(clock(d.finish - d.session.start)), /* the timer, stopped */ h('h1', {}, d.minutes + ' min'), p(m.doneText(), 'pre'), grow(), btn('Undo finish', function () { tap('UNDO_FINISH'); }, 'line')]; }
 
   /** Warm-up is one line that opens. */
   function rows(l) {
@@ -255,7 +255,7 @@
   addEventListener('storage', function (e) { if (e.key === 'model') { m = load(); render(); } });
 
   // ---- start ----
-  var VERSION = 'wc095e224', reg = null;
+  var VERSION = 'w5fd53dd7', reg = null;
   history.scrollRestoration = 'manual';
   var code = /^#connect=(.+)$/.exec(location.hash);
   if (code) { if (!accept(code[1])) message = 'This link is not right.'; history.replaceState({ d: 0 }, '', location.pathname); } // the key does not stay in the address
