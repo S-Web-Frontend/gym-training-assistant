@@ -26,7 +26,11 @@ button:active { opacity: .7; } button:focus-visible, input:focus-visible { outli
 .row.now { background: var(--raise); border-radius: 14px; padding: 6px 14px; margin: 0 -14px; width: calc(100% + 28px); font-weight: 600; } .row.now span:last-child { color: #FB923C; }
 .cut { height: 1px; flex: none; background: var(--line); margin: 14px 0; }
 .lab { text-align: center; color: var(--soft); margin-top: 22px; }
-.step { display: flex; align-items: center; } .step > button:first-child, .step > button:last-child { flex: none; width: 68px; height: 68px; border-radius: 50%; background: var(--raise); font-size: 32px; line-height: 1; }
+.step { display: flex; align-items: center; } .step > .rnd { flex: none; width: 68px; height: 68px; border-radius: 50%; background: var(--raise); font-size: 32px; line-height: 1; }
+.fine { display: grid; grid-template-columns: 68px 1fr 68px; gap: 6px 0; } .fine > .n { grid-area: 1 / 2 / 3 / 3; } .step.fine > .rnd { font-size: 21px; font-weight: 600; } .half { height: 48px; border: 1.5px solid var(--edge); border-radius: 24px; color: var(--soft); font-weight: 500; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .pair .step > .rnd { width: 48px; height: 48px; font-size: 26px; } .pair .step > .n { font-size: 34px; } .pair .step input { margin: 0 6px 0 0; height: 48px; padding: 0 4px; font-size: 26px; } .pair .step input + .rnd { font-size: 18px; }
+.n.watch { font-size: 92px; font-variant-numeric: tabular-nums; }
+.duo { display: flex; gap: 10px; } .duo .big { flex: 2; width: auto; } .duo .line { flex: 1; width: auto; height: auto; margin: 0; }
 .n { flex: 1; font-size: 64px; text-align: center; } .n small { font-size: 28px; color: var(--soft); margin-left: 6px; }
 input { font: inherit; color: var(--text); background: var(--on); border: 1.5px solid var(--edge); border-radius: 14px; width: 100%; height: 56px; padding: 0 14px; }
 .step input { flex: 1; margin: 0 12px; height: 68px; text-align: center; font-size: 36px; }
@@ -42,3 +46,4 @@ input { font: inherit; color: var(--text); background: var(--on); border: 1.5px 
 .fin { border: 1.5px solid var(--edge); border-radius: 14px; padding: 0 16px; color: var(--text); font-weight: 500; } .sn { font-weight: 600; color: #FB923C; }
 @media (max-height: 640px) { h1 { font-size: 36px; } .lab { margin-top: 10px; } .n { font-size: 52px; } .big { height: 62px; } .ring { width: 200px; margin-top: 2vh; } .time { font-size: 68px; } }
 @media (prefers-reduced-motion: no-preference) { .ring .run { transition: stroke-dasharray .25s linear; } }
+@media (max-width: 340px) { .pair { gap: 10px; margin: 0 -8px; } .pair .step > .n { font-size: 28px; } .quiet { gap: 2px; font-size: 16px; } .duo .line { font-size: 16px; } }

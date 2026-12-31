@@ -111,16 +111,17 @@
     return [top(''), h('h1', {}, m.s.type === 'mma' ? 'MMA started' : 'Gym started'), p(m.placeText(), 'soft'), grow(),
       btn(m.s.type === 'mma' ? 'Change to gym' : 'Change to MMA', function () { tap('SWITCH'); }, 'line'), btn('Undo start', function () { tap('UNDO_START'); }, 'line')];
   }
-  function stepper(what, label, value, unit) {
+  function stepper(what, label, value, unit, fine) {
     if (editing === what) {
       var ok = function () { var v = parseFloat(String(i.value).replace(',', '.')); editing = null; if (!change(function () { return m.put(what, v); })) render(); };
-      var i = h('input', { value: value, inputMode: what === 'weight' ? 'decimal' : 'numeric', enterKeyHint: 'done', autocomplete: 'off' });
+      var i = h('input', { value: value, inputMode: what === 'reps' ? 'numeric' : 'decimal', enterKeyHint: 'done', autocomplete: 'off' });
       i.setAttribute('aria-label', label);
       i.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok(); });
-      return [p(label, 'lab'), h('div', { className: 'step' }, i, btn('OK', ok))];
+      return [p(label, 'lab'), h('div', { className: 'step' }, i, btn('OK', ok, 'rnd'))];
     }
-    var b = function (sign, dir, say) { var x = btn(sign, function () { change(function () { return m.step(what, dir); }); }); x.setAttribute('aria-label', say + ' ' + label.toLowerCase()); return x; };
+    var b = function (sign, dir, say, size, cls) { var x = btn(sign, function () { change(function () { return m.step(what, dir, size); }); }, cls || 'rnd'); x.setAttribute('aria-label', say + ' ' + label.toLowerCase()); return x; };
     var n = btn([String(value), unit ? h('small', {}, unit) : ''], function () { editing = what; render(); }, 'n'); n.setAttribute('aria-label', label + ' ' + value + ' ' + unit + ', tap to type');
+    if (fine) return [p(label, 'lab'), h('div', { className: 'step fine' }, b('−2.5', -1, 'Less', 2.5), n, b('+2.5', 1, 'More', 2.5), b('−0.5', -1, 'A little less', 0.5, 'half'), b('+0.5', 1, 'A little more', 0.5, 'half'))];
     return [p(label, 'lab'), h('div', { className: 'step' }, b('−', -1, 'Less'), n, b('+', 1, 'More'))];
   }
   function gym() {
@@ -131,11 +132,17 @@
         quiet(undo && btn(undo, function () { tap('UNDO_SET'); }), all()), btn('FINISH', function () { tap('FINISH'); }, 'big')];
     }
     var min = /^minutes/.test(n.label), note = n.note.indexOf(LIGHT) === 0 ? '' : n.note;
+    var t = n.timer, runs = t && !t.end, go = function (name, action, cls) { return btn(name, function () { tap(action); }, cls); };
+    var time = runs ? [p('Time', 'lab'), h('div', { className: 'n watch', 'data-run': t.start }), /each side/.test(n.label) && p('Do both sides. Each side gets half of this time.', 'soft mid')].filter(Boolean)
+      : stepper('reps', min ? 'Time' : n.hold ? 'Hold' : 'Reps', n.reps, min ? 'min' : n.hold ? 'sec' : '');
+    var ready = n.sets > 1 || n.weight !== null ? 'SET DONE' : 'DONE';
     return [top('0:00', finish()), h('h1', {}, n.exercise), n.sets > 1 && p('Set ' + n.set + ' of ' + n.sets, 'sn'), p(n.info, 'soft'), note && p(note, 'soft')]
-      .concat(n.weight === null ? [] : stepper('weight', 'Weight', n.weight, n.label === 'each' ? 'kg each' : 'kg'), stepper('reps', min ? 'Time' : n.hold ? 'Hold' : 'Reps', n.reps, min ? 'min' : n.hold ? 'sec' : ''),
+      .concat(n.weight === null ? [] : stepper('weight', 'Weight', n.weight, n.label === 'each' ? 'kg each' : 'kg', !n.stack), time,
+        n.tread ? h('div', { className: 'pair' }, h('div', {}, stepper('speed', 'Speed, km/h', n.tread.speed, '')), h('div', {}, stepper('incline', t && t.end ? 'Highest incline' : 'Incline', n.tread.incline, ''))) : [],
         [grow(), quiet(btn('Photos', function () { open('ex/' + encodeURIComponent(n.exercise)); }),
-          undo ? btn(undo, function () { tap('UNDO_SET'); }) : m.canDoLater() ? btn('Do later', function () { tap('LATER'); }) : null, all()),
-        btn(n.sets > 1 || n.weight !== null ? 'SET DONE' : 'DONE', function () { tap('SET_DONE'); }, 'big')]);
+          undo ? go(undo, 'UNDO_SET') : t ? go('Cancel timer', 'TIMER_CANCEL') : m.canDoLater() ? go('Do later', 'LATER') : null, all()),
+        !n.hold ? go(ready, 'SET_DONE', 'big') : runs ? go('END TIMER', 'TIMER_END', 'big')
+          : h('div', { className: 'duo' }, t ? [go(ready, 'SET_DONE', 'big'), go('Time again', 'TIMER_START', 'line')] : [go('START TIMER', 'TIMER_START', 'big'), go(n.sets > 1 ? 'Set done' : 'Done', 'SET_DONE', 'line')])]);
   }
   function rest() {
     var n = m.current(), undo = m.undoName(Date.now());
@@ -297,7 +304,7 @@
   addEventListener('storage', function (e) { if (e.key === 'model') { m = load(); render(); } });
 
   // ---- start ----
-  var VERSION = 'w8033bde5', reg = null;
+  var VERSION = 'web931fab', reg = null;
   history.scrollRestoration = 'manual';
   var code = /^#connect=(.+)$/.exec(location.hash);
   if (code) { if (!accept(code[1])) message = 'This link is not right.'; history.replaceState({ d: 0 }, '', location.pathname); } // the key does not stay in the address

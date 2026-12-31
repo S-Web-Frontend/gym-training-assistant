@@ -3,6 +3,8 @@
    Same rules as app/…/Model.kt. Everything lives in one object that is stored after each change. */
 var BREAKS = false; // the break screen after a set. Off since 2026-12-30 (the user does not need it yet); true brings it back
 var UNDO = 5000, GUARD = 1000, HOLD_SEND = 500, MAX_TRIES = 5, LIGHT = 'Light day';
+// Real weights of the machines in the user's gym, from photos and logged sets. Not listed: buttons of 2.5 and 0.5 kg.
+var CABLE = [13, 21, 29, 37, 45, 53, 61, 69, 77, 85, 93, 101], STACKS = { 'lat pulldown': CABLE, 'seated row': CABLE };
 
 var Times = { // the Sheet uses India time everywhere
   stamp: function (ms) { var x = new Date(ms + 19800000).toISOString(); return x.slice(0, 10) + ' ' + x.slice(11, 19); },
@@ -26,6 +28,8 @@ function copy(o) { return JSON.parse(JSON.stringify(o)); }
 function isTimed(label) { return /^(seconds|minutes)/.test(label || ''); }
 function isLight(o) { return String(o.note || '').indexOf(LIGHT) === 0; }
 function isWeights(i) { return num(i, 'weight') !== null || i.weight_label === 'seconds'; }
+function isTreadmill(name) { return /^treadmill/i.test(name); }
+function found(re, text) { var m = re.exec(text || ''); return m ? +m[1] : null; }
 function setsIn(i) { return num(i, 'sets') || 1; }
 
 function Model(j) { this.j = j || {}; }
@@ -55,6 +59,9 @@ Model.prototype = {
       UNDO_START: function () { return screen === 'STARTED' && self.undoStart(now); },
       SWITCH: function () { return screen === 'STARTED' && self.switchType(now); },
       SET_DONE: function () { return screen === 'GYM' && self.addSet(now, false); },
+      TIMER_START: function () { return screen === 'GYM' && self.timerStart(now); },
+      TIMER_END: function () { return screen === 'GYM' && self.timerEnd(now); },
+      TIMER_CANCEL: function () { if (screen !== 'GYM' || !s.timer) return false; self.clear(s); self.j.changed = now; return true; },
       LATER: function () { return gym && self.later(now); },
       UNDO_SET: function () { return gym && self.undoSet(now); },
       BREAK_OVER: function () { if (screen !== 'BREAK') return false; s.restUntil = 0; self.j.changed = now; return true; },
@@ -88,26 +95,62 @@ Model.prototype = {
   switchType: function (now) { this.setType(this.s.type === 'gym' ? 'mma' : 'gym', now); this.s.manual = true; return true; },
   setType: function (type, now) { this.s.type = type; this.sendSession(now, { type: type }, 0); },
 
-  /** Weight or reps by one step, or to a typed value. */
-  step: function (what, dir) {
-    var n = this.current(); if (!n) return false;
-    if (what === 'weight') { if (n.weight === null) return false; this.s.weight = Math.max(0, n.weight + dir * 2.5); }
-    else this.s.reps = Math.max(1, n.reps + dir * (n.hold ? 5 : 1));
-    this.bump(); return true;
+  /** One step of weight, reps, speed or incline. A machine with known weights goes to its next real one; else `size` kg. */
+  step: function (what, dir, size) {
+    var n = this.current(), v; if (!n) return false;
+    if (what === 'weight') {
+      if (n.weight === null) return false;
+      if (n.stack) { v = n.stack.filter(function (w) { return dir > 0 ? w > n.weight : w < n.weight; }); if (!v.length) return false; v = dir > 0 ? v[0] : v[v.length - 1]; }
+      else v = n.weight + dir * (size || 2.5);
+    } else if (n.tread && what === 'speed') v = n.tread.speed + dir * 0.5;
+    else if (n.tread && what === 'incline') v = n.tread.incline + dir;
+    else v = Math.max(1, n.reps + dir * (n.hold && !/^minutes/.test(n.label) ? 5 : 1));
+    return this.put(what, Math.max(0, v));
   },
   put: function (what, value) {
-    var n = this.current();
-    if (!n || typeof value !== 'number' || !isFinite(value) || value < 0 || value > 999 || (what === 'weight' && n.weight === null)) return false;
-    this.s[what] = what === 'weight' ? Math.round(value * 100) / 100 : Math.max(1, Math.round(value));
+    var n = this.current(), s = this.s, max = { speed: 25, incline: 20 }[what] || 999;
+    if (!n || typeof value !== 'number' || !isFinite(value) || value < 0 || value > max || (what === 'weight' && n.weight === null) || (max < 999 && !n.tread)) return false;
+    s[what] = what === 'reps' ? Math.max(1, Math.round(value)) : Math.round(value * 100) / 100;
+    var t = n.timer;
+    if (what === 'incline' && t) { // while walking the highest one counts; after END the number shown is the highest one
+      if (t.end) { t.high = s.incline; t.low = Math.min(t.low, t.high); } else { t.low = Math.min(t.low, s.incline); t.high = Math.max(t.high, s.incline); }
+    }
     this.bump(); return true;
   },
+
+  // ---- timer of one timed exercise. Only times are stored, so it goes on while the phone is off ----
+  timerStart: function (now) {
+    var n = this.current(); if (!n || !n.hold || (n.timer && !n.timer.end)) return false;
+    var i = n.tread ? n.tread.incline : 0;
+    if (n.timer) i = n.timer.low; // timed again
+    delete this.s.reps; if (n.tread) this.s.incline = i;
+    this.s.timer = { exercise: n.exercise, set: n.set, start: now, low: i, high: i };
+    this.j.changed = now; return true;
+  },
+  /** Fills in the time. "each side": one timer runs for both sides, so half of it counts for each. */
+  timerEnd: function (now) {
+    var n = this.current(), t = n && n.timer; if (!t || t.end) return false;
+    t.end = now;
+    var sec = (now - t.start) / 1000, v = /^minutes/.test(n.label) ? sec / 60 : /each side/.test(n.label) ? sec / 2 : sec;
+    this.s.reps = Math.min(999, Math.max(1, Math.round(v)));
+    if (n.tread) this.s.incline = t.high;
+    this.j.changed = now; return true;
+  },
+  /** Going on to something else or finishing: what was timed is saved, not lost. */
+  settle: function (now) {
+    var n = this.current(); if (!n || !n.timer) return;
+    if (!n.timer.end) this.timerEnd(now);
+    this.addSet(now, false);
+  },
+  /** Forgets the numbers entered for the set that is on the screen. */
+  clear: function (s) { ['weight', 'reps', 'speed', 'incline', 'timer'].forEach(function (k) { delete s[k]; }); },
 
   addSet: function (now, skipped, n) {
     var cur = this.current(); n = n || cur; if (!n) return false;
     var s = this.s, row = { exercise: n.exercise, set: n.set };
     if (n.note.indexOf(LIGHT) === 0) row.note = LIGHT;
     if (skipped) row.skipped = 'yes';
-    else { row.skipped = ''; row.reps = n.reps; row.weight_label = n.label; if (n.weight !== null) row.weight = n.weight; }
+    else { row.skipped = ''; row.reps = n.reps; row.weight_label = n.label; if (n.weight !== null) row.weight = n.weight; if (n.tread) row.note = (row.note ? row.note + '. ' : '') + n.tread.text; }
     // A set that was skipped before and is done now takes the place of the skipped row, here and in the Sheet.
     var isIt = function (r) { return same(r.exercise, n.exercise) && r.set === n.set; };
     var before = s.sets.filter(isIt)[0];
@@ -116,7 +159,8 @@ Model.prototype = {
     if (skipped) s.unskip = (s.unskip || []).filter(function (x) { return x !== n.exercise.toLowerCase(); });
     var key = 'e:' + s.id + '|' + n.exercise + '|' + n.set;
     this.sendSet(key, row, now, now + UNDO + HOLD_SEND);
-    if (cur && cur.exercise === n.exercise) { delete s.weight; delete s.reps; }
+    delete s.undoInput;
+    if (cur && cur.exercise === n.exercise) { if (!skipped && n.hold) s.undoInput = copy({ speed: s.speed, incline: s.incline, timer: s.timer }); this.clear(s); }
     s.undoKey = key; s.undoUntil = now + UNDO; s.undoName = skipped ? 'Undo skip' : 'Undo set';
     if (!skipped) { s.restTotal = n.rest * 1000; s.restUntil = BREAKS && this.current() ? now + s.restTotal : 0; } // a skip leaves a running break alone
     this.j.changed = now;
@@ -136,7 +180,9 @@ Model.prototype = {
       s.sets.push(s.undoRow); this.sendSet(key, s.undoRow, now, 0);
       s.unskip = (s.unskip || []).concat([removed.exercise.toLowerCase()]); delete s.undoRow;
     }
+    this.clear(s);
     if (removed.skipped !== 'yes') {
+      Object.assign(s, s.undoInput || {});
       if (num(removed, 'weight') !== null) s.weight = removed.weight;
       if (num(removed, 'reps') !== null) s.reps = removed.reps;
       s.restUntil = 0;
@@ -153,6 +199,7 @@ Model.prototype = {
   },
 
   finish: function (now) {
+    this.settle(now);
     var s = this.s; s.undoUntil = 0; s.restUntil = 0;
     var i = this.improvement(s);
     this.j.done = { session: s, finish: now, until: now + UNDO, minutes: Math.round((now - s.start) / 60000), improved: i[0], compared: i[1] };
@@ -214,7 +261,14 @@ Model.prototype = {
     var info = fixed ? aim : light ? 'Light day. ' + aim : afterLight ? 'Last time was a light day. ' + aim
       : lastReps === null ? (weight === 0 ? 'First time. Set the weight, aim for ' + target : 'First time. ' + aim)
       : 'Last time ' + (num(shown, 'weight') !== null ? shown.weight + ' kg, ' : '') + shown.reps + (hold ? unit : ' reps') + '. ' + aim;
-    return { exercise: item.exercise, set: no, sets: setsIn(item), weight: weight, reps: num(s, 'reps') !== null ? s.reps : target, hold: hold, label: label,
+    var t = s.timer && same(s.timer.exercise, item.exercise) && s.timer.set === no ? s.timer : null, tread = null;
+    if (isTreadmill(item.exercise)) { // speed and incline are kept in the note of the set: "5 km/h, incline 0 to 12"
+      var before = String((prev && prev.note) || ''), one = function (k, re, first) { var v = num(s, k); if (v === null) v = found(re, before); return v === null ? first : v; };
+      tread = { speed: one('speed', /([\d.]+) km\/h/, 5), incline: one('incline', /incline (\d+(?:\.\d+)?)/, 0) };
+      tread.text = tread.speed + ' km/h, incline ' + (t && t.low < t.high ? t.low + ' to ' + t.high : t ? t.high : tread.incline);
+      if (lastReps !== null && !light) info = 'Last time ' + lastReps + unit + (before ? ', ' + before : '') + '. ' + aim;
+    }
+    return { timer: t, tread: tread, stack: STACKS[item.exercise.toLowerCase()] || null, exercise: item.exercise, set: no, sets: setsIn(item), weight: weight, reps: num(s, 'reps') !== null ? s.reps : target, hold: hold, label: label,
       rest: num(item, 'rest_sec') === null ? 90 : item.rest_sec, info: info, note: String(item.note || '') };
   },
 
@@ -232,7 +286,7 @@ Model.prototype = {
     return sorted;
   },
   reorder: function (s, items) { s.items = items; s.order = items.map(function (i) { return i.exercise; }); },
-  moved: function (s, now) { delete s.weight; delete s.reps; s.undoUntil = 0; this.j.changed = now; return true; },
+  moved: function (s, now) { this.clear(s); s.undoUntil = 0; this.j.changed = now; return true; },
   open: function (s) { var self = this; return s.items.filter(function (i) { return self.setToDo(s, i); }); },
   canDoLater: function () { return !!this.s && this.open(this.s).length > 1; },
   /** The machine is busy: to the end of its part (warm-up or weights). Already last there: to the very end. */
@@ -262,6 +316,7 @@ Model.prototype = {
       if (this.s.type !== 'gym') { this.setType('gym', now); this.s.manual = true; }
     }
     var s = this.s, self = this; if (s.type !== 'gym') return false;
+    this.settle(now);
     var item = this.itemOf(s, names);
     if (!item) { item = this.extra(names, group); s.extra = (s.extra || []).concat([copy(item)]); }
     var low = item.exercise.toLowerCase();
